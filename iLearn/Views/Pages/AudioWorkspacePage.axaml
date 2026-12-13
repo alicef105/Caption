@@ -1,0 +1,309 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:iLearn.Controls" x:Class="iLearn.Views.Pages.AudioWorkspacePage"
+             xmlns:vlc="clr-namespace:LibVLCSharp.Avalonia;assembly=LibVLCSharp.Avalonia"
+             x:CompileBindings="False" Focusable="True">
+  <Grid RowDefinitions="Auto,*" RowSpacing="6">
+    <TextBlock Name="WorkspaceStatus" Text="{Binding Status}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}" Classes="muted" />
+    <Panel Grid.Row="1">
+      <Grid Name="EditorPanel" RowDefinitions="Auto,*" RowSpacing="6">
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+          <Button Content="音频列表" Click="ToggleLibrary"/>
+          <Button Grid.Column="1" Content="{Binding MatchText}" Classes="quiet">
+            <Button.Flyout>
+              <Flyout><StackPanel Spacing="10" Width="440">
+                <TextBlock Text="关联已同步的课次" Classes="section-title"/>
+                <TextBlock Text="先在我的课程中打开相应课程，再按日期和时间确认。" Classes="muted"/>
+                <TextBox Text="{Binding MatchSearch}" Watermark="搜索课程、教师、日期"/>
+                <ListBox ItemsSource="{Binding Candidates}" SelectedItem="{Binding MatchLesson}" Height="172">
+                  <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Text="本文件在原课中的起点（秒）。整课填 0，片段请校准。"/>
+                <NumericUpDown Minimum="0" Maximum="86400" Value="{Binding CourseOffset}" FormatString="0.000"/>
+                <WrapPanel><Button Content="确认关联" Classes="primary" Command="{Binding BindLessonCommand}" Margin="0,0,6,0"/>
+                <Button Content="解除关联" Command="{Binding UnbindLessonCommand}"/></WrapPanel>
+              </StackPanel></Flyout>
+            </Button.Flyout>
+          </Button>
+          <TextBlock Grid.Column="2" Text="{Binding RangesSummary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          <Button Grid.Column="3" Content="分析课间" Command="{Binding SuggestBreaksCommand}"/>
+          <Button Grid.Column="4" Content="片段清单" Click="ToggleCuts"/>
+        </Grid>
+        <Grid Name="WorkspaceLayout" Grid.Row="1" ColumnDefinitions="224,*,255" ColumnSpacing="10">
+          <Grid Name="LibraryPane" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="7">
+            <WrapPanel>
+              <Button Content="导入音频" Click="ImportAudio" Margin="0,0,8,4" />
+              <Button Content="刷新" Command="{Binding RefreshCommand}" Margin="0,0,8,4" />
+              <Button Content="文件夹" Command="{Binding OpenLibraryCommand}" />
+            </WrapPanel>
+            <TextBox Grid.Row="1" Watermark="搜索音频或课程" Text="{Binding SearchText}" />
+            <ListBox Grid.Row="2" Name="AudioList" ItemsSource="{Binding FilteredFiles}" SelectedItem="{Binding SelectedFile}" SelectionMode="Multiple">
+              <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="0,5" Spacing="4">
+                <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                  <TextBlock Text="{Binding CourseTitle}" FontSize="11" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="1" Text="{Binding DurationText}" FontSize="11" Opacity="0.7" />
+                </Grid>
+              </StackPanel></DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+
+            <Button Grid.Row="3" Content="批量识别所选音频" Click="RecognizeSelected"/>
+          </Grid>
+          <Grid Name="EditorLayout" Grid.Column="1" RowDefinitions="Auto,*,Auto,Auto,Auto" RowSpacing="5">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+              <TextBlock Text="{Binding SelectedFile.Name}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="1" Text="{Binding PreviewStatus}" IsVisible="{Binding HasCoursePreview}"
+                         VerticalAlignment="Center" FontSize="12" />
+              <Button Grid.Column="2" Name="PreviewSizeButton" Content="放大预览"
+                      IsVisible="{Binding ShowPreviewVideo}" Click="TogglePreviewSize" />
+            </Grid>
+            <Border Grid.Row="1" IsVisible="{Binding ShowPreviewVideo}" Background="#101720">
+              <vlc:VideoView Name="PreviewVideo" />
+            </Border>
+            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+              <Button Content="{Binding PlayButtonText}" Command="{Binding TogglePlayCommand}" MinWidth="55" />
+              <Slider Name="AudioSeekSlider" Grid.Column="1" Minimum="0" Maximum="{Binding Duration}"
+                      Value="{Binding Position, Mode=TwoWay}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="{Binding PlaybackText}" VerticalAlignment="Center" FontSize="12" />
+              <ComboBox Grid.Column="3" ItemsSource="{Binding Rates}" SelectedItem="{Binding PlaybackRate, Mode=TwoWay}"
+                        ToolTip.Tip="播放倍速" />
+            </Grid>
+            <controls:AudioWaveformControl Name="Waveform" Grid.Row="3" Height="72"
+                Peaks="{Binding Peaks}" Duration="{Binding Duration}" ClipRanges="{Binding WaveformRanges}"
+                SelectionStart="{Binding SelectionStart, Mode=TwoWay}" SelectionEnd="{Binding SelectionEnd, Mode=TwoWay}"
+                Position="{Binding Position, Mode=TwoWay}" Zoom="{Binding Zoom}" Offset="{Binding Offset}" />
+
+            <StackPanel Grid.Row="4" Name="EditActions" Spacing="5">
+              <Grid ColumnDefinitions="*,*,Auto,Auto,Auto" ColumnSpacing="5">
+                <NumericUpDown Value="{Binding SelectionStart}" Minimum="0" Maximum="{Binding Duration}" Increment="0.1" FormatString="0.000" ToolTip.Tip="起点（秒）"/>
+                <NumericUpDown Grid.Column="1" Value="{Binding SelectionEnd}" Minimum="0" Maximum="{Binding Duration}" Increment="0.1" FormatString="0.000" ToolTip.Tip="终点（秒）"/>
+                <Button Grid.Column="2" Content="分割 S" Command="{Binding SplitCommand}" Classes="primary"/>
+                <Button Grid.Column="3" Content="试听" Command="{Binding PlaySelectionCommand}"/>
+                <Button Grid.Column="4" Content="加入片段" Command="{Binding AddRangeCommand}"/>
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,Auto" ColumnSpacing="6">
+                <TextBlock VerticalAlignment="Center" Text="缩放" Classes="muted"/>
+                <Slider Grid.Column="1" Minimum="1" Maximum="80" Value="{Binding Zoom}"/>
+                <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="平移" Classes="muted"/>
+                <Slider Grid.Column="3" Minimum="0" Maximum="1" Value="{Binding Offset}"/>
+                <Button Grid.Column="4" Content="切点试听" Command="{Binding PreviewCutCommand}"/>
+                <Button Grid.Column="5" Content="撤销" Command="{Binding UndoCommand}"/>
+              </Grid>
+              <TextBlock Text="{Binding SelectionText}" FontSize="12" Classes="muted"/>
+              <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="5">
+                <ComboBox ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider, Mode=TwoWay}"
+                          DisplayMemberBinding="{Binding Name}" HorizontalAlignment="Stretch" ToolTip.Tip="{Binding SelectedProvider.Name}"/>
+                <Button Grid.Column="1" Content="配置" Command="{Binding OpenApiCommand}" ToolTip.Tip="配置当前识别方式，查看官方入口和免费额度"/>
+                <Button Grid.Column="2" Content="识别选区" Command="{Binding RecognizeSelectionCommand}"/>
+                <Button Grid.Column="3" Content="识别整段" Command="{Binding RecognizeCommand}" ToolTip.Tip="提交整个文件，含跳过的区间"/>
+              </Grid>
+            </StackPanel>
+          </Grid>
+          <Grid Name="CutsPane" Grid.Column="2" RowDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto" RowSpacing="6" IsEnabled="{Binding !IsExporting}">
+            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="片段清单" Classes="section-title" VerticalAlignment="Center"/>
+              <Button Grid.Column="1" Content="清空" Command="{Binding ClearRangesCommand}"/></Grid>
+            <ListBox Grid.Row="1" ItemsSource="{Binding ClipRanges}" SelectedItem="{Binding SelectedRange}" DoubleTapped="PlayRange">
+              <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" FontSize="12" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+            <TextBox Grid.Row="2" Watermark="所选片段名称" Text="{Binding RangeName}"/>
+            <WrapPanel Grid.Row="3">
+              <Button Content="更新" Command="{Binding UpdateRangeCommand}" Margin="0,0,5,4"/>
+              <Button Content="跳过 / 恢复" Command="{Binding SkipCommand}" Margin="0,0,5,4"/>
+              <Button Content="合并下段" Command="{Binding MergeCommand}" Margin="0,0,5,4"/>
+              <Button Content="移除" Command="{Binding RemoveRangeCommand}"/>
+            </WrapPanel>
+            <TextBox Grid.Row="4" Watermark="导出文件名" Text="{Binding ClipName}"/>
+            <Button Grid.Row="5" HorizontalAlignment="Stretch" Content="{Binding ExportButtonText}" Command="{Binding SaveClipCommand}"/>
+            <Button Grid.Row="6" HorizontalAlignment="Stretch" Content="识别保留片段" Command="{Binding RecognizeRangesCommand}" Classes="primary"/>
+          </Grid>
+        </Grid>
+      </Grid>
+      <Grid Name="SpeechPanel" IsVisible="False">
+        <Grid RowDefinitions="Auto,*,138" RowSpacing="12" Margin="0,12,0,0">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <ComboBox ItemsSource="{Binding TaskFilters}" SelectedIndex="{Binding TaskFilter}" MinWidth="132"/>
+            <TextBox Grid.Column="1" Watermark="搜索转写任务" Text="{Binding TaskSearch}"/>
+          </Grid>
+          <ListBox Grid.Row="1" ItemsSource="{Binding VisibleSpeechTasks}" SelectedItem="{Binding SelectedTask}">
+            <ListBox.ItemTemplate><DataTemplate>
+              <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8" Margin="4,10">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding ProviderName}" Opacity="0.6" />
+                  <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}" />
+                  <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="播放网课" IsVisible="{Binding IsCompleted}" Command="{Binding DataContext.PlayCourseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                <Button Grid.Column="2" Content="TXT / SRT" IsVisible="{Binding IsCompleted}" Command="{Binding DataContext.OpenOutputCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                <Button Grid.Column="3" Content="重试" IsVisible="{Binding CanRetry}" Command="{Binding DataContext.RetryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                <Button Grid.Column="4" Content="取消" IsVisible="{Binding CanCancel}" Command="{Binding DataContext.CancelCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+              </Grid>
+            </DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <Grid Grid.Row="2" RowDefinitions="Auto,*" RowSpacing="8">
+            <Button Content="播放网课" Command="{Binding PlayCourseCommand}" CommandParameter="{Binding SelectedTask}" IsVisible="{Binding SelectedTask.IsCompleted, FallbackValue=False}" />
+            <TextBox Grid.Row="1" Text="{Binding Transcript}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" />
+          </Grid>
+        </Grid>
+      </Grid>
+      <Grid Name="ApiPanel" IsVisible="False" RowDefinitions="Auto,*" RowSpacing="12" MaxWidth="900">
+        <Grid.Styles>
+          <Style Selector="HyperlinkButton">
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Margin" Value="0,0,18,0"/>
+            <Setter Property="Padding" Value="0,4"/>
+            <Setter Property="ToolTip.Tip" Value="{Binding NavigateUri, RelativeSource={RelativeSource Self}}"/>
+          </Style>
+          <Style Selector="Border.quota">
+            <Setter Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14,12"/>
+          </Style>
+          <Style Selector="TextBlock.allowance">
+            <Setter Property="Foreground" Value="{StaticResource AccentHoverBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+          </Style>
+          <Style Selector="Grid.fields > TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+          </Style>
+        </Grid.Styles>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <StackPanel VerticalAlignment="Center" Spacing="4">
+            <TextBlock Text="语音识别配置" Classes="section-title"/>
+            <TextBlock Text="保存后，在音频库选择识别方式。下方列出官方免费额度，实际余量和扣费请查看各平台控制台。" Classes="muted" TextWrapping="Wrap"/>
+          </StackPanel>
+          <Button Grid.Column="1" Content="保存配置" Command="{Binding SaveSettingsCommand}" Classes="primary" VerticalAlignment="Center"/>
+        </Grid>
+        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrushSoft}"
+                BorderThickness="1" CornerRadius="8" Padding="18,8,10,14">
+          <TabControl Name="RecognitionTabs">
+            <TabItem Header="腾讯云">
+              <ScrollViewer>
+                <StackPanel Margin="0,14,12,0" Spacing="12">
+                  <Border Classes="quota">
+                    <StackPanel Spacing="5">
+                      <TextBlock Classes="allowance" Text="录音文件识别　普通版每月 10 小时　·　极速版每月 5 小时"/>
+                      <TextBlock Text="两种额度分开计算，按成功识别的音频时长扣减。开通当天发放，此后每月 1 日发放，当月有效。免费额度用完后先扣付费资源包，若已开通后付费，超出部分按量计费。" TextWrapping="Wrap"/>
+                    </StackPanel>
+                  </Border>
+                  <WrapPanel>
+                    <HyperlinkButton Content="语音识别控制台" NavigateUri="https://console.cloud.tencent.com/asr"/>
+                    <HyperlinkButton Content="API 密钥管理" NavigateUri="https://console.cloud.tencent.com/cam/capi"/>
+                    <HyperlinkButton Content="查看剩余额度" NavigateUri="https://console.cloud.tencent.com/asr/resourcebundle"/>
+                    <HyperlinkButton Content="计费规则" NavigateUri="https://cloud.tencent.com/document/product/1093/35686"/>
+                  </WrapPanel>
+                  <TextBlock Text="先在控制台开通语音识别，再到 API 密钥管理获取同一账号的 SecretId 和 SecretKey。使用极速版时，还需填写该账号的数字 AppID。" TextWrapping="Wrap"/>
+                  <Grid Classes="fields" ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+                    <TextBlock Text="SecretId"/>
+                    <TextBox Grid.Column="1" Text="{Binding Settings.TencentSecretId}" Watermark="普通版和极速版共用"/>
+                    <TextBlock Grid.Row="1" Text="SecretKey"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Settings.TencentSecretKey}" PasswordChar="●"/>
+                    <TextBlock Grid.Row="2" Text="AppID"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Settings.TencentAppId}" Watermark="仅极速版必填，普通版可留空"/>
+                  </Grid>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="百度智能云">
+              <ScrollViewer>
+                <StackPanel Margin="0,14,12,0" Spacing="12">
+                  <Border Classes="quota">
+                    <StackPanel Spacing="5">
+                      <TextBlock Classes="allowance" Text="中文字幕转写 10 小时　·　普通话短语音个人 5 万次、企业 10 万次"/>
+                      <TextBlock Text="实名认证后首次登录语音技术控制台时一次性发放，长期有效。两种额度独立。使用短语音时，程序将录音分成每段不超过 50 秒的片段，每段调用一次，字幕按片段定位。" TextWrapping="Wrap"/>
+                    </StackPanel>
+                  </Border>
+                  <WrapPanel>
+                    <HyperlinkButton Content="语音技术控制台" NavigateUri="https://console.bce.baidu.com/ai-engine/speech/overview/index"/>
+                    <HyperlinkButton Content="应用创建指南" NavigateUri="https://cloud.baidu.com/doc/SPEECH/s/4l9mh6qf9"/>
+                    <HyperlinkButton Content="免费额度" NavigateUri="https://cloud.baidu.com/doc/SPEECH/s/Wl9mh4doe"/>
+                  </WrapPanel>
+                  <TextBlock Text="在“应用列表”创建应用，勾选需要的语音接口并复制应用密钥。短语音只需填写下面两项。" TextWrapping="Wrap"/>
+                  <Grid Classes="fields" ColumnDefinitions="120,*" RowDefinitions="Auto,Auto" RowSpacing="10">
+                    <TextBlock Text="API Key"/>
+                    <TextBox Grid.Column="1" Text="{Binding Settings.BaiduApiKey}" Watermark="语音应用 API Key"/>
+                    <TextBlock Grid.Row="1" Text="Secret Key"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Settings.BaiduSecretKey}" PasswordChar="●"/>
+                  </Grid>
+                  <TextBlock Text="文件转写专用 · BOS 对象存储" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                  <TextBlock Text="文件转写使用中文音视频字幕模型（80006）。请创建存储桶，填写所在区域的 Endpoint、桶名和有读写、删除权限的访问密钥。程序会临时上传音频，成功后尝试删除。存储和请求可能另行计费。" TextWrapping="Wrap" Classes="muted"/>
+                  <WrapPanel>
+                    <HyperlinkButton Content="管理存储桶" NavigateUri="https://console.bce.baidu.com/bos/#/bos/bucketlist"/>
+                    <HyperlinkButton Content="获取访问密钥" NavigateUri="https://console.bce.baidu.com/iam/#/iam/accesslist"/>
+                    <HyperlinkButton Content="查询区域地址" NavigateUri="https://cloud.baidu.com/doc/BOS/s/akrqd2wcx"/>
+                  </WrapPanel>
+                  <Grid Classes="fields" ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="10">
+                    <TextBlock Text="Endpoint"/>
+                    <TextBox Grid.Column="1" Text="{Binding Settings.BosEndpoint}" Watermark="例如 https://bj.bcebos.com"/>
+                    <TextBlock Grid.Row="1" Text="Bucket"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Settings.BosBucket}" Watermark="存储桶名称"/>
+                    <TextBlock Grid.Row="2" Text="Access Key"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Settings.BosAccessKey}" Watermark="BOS 访问密钥 ID"/>
+                    <TextBlock Grid.Row="3" Text="Secret Key"/>
+                    <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Settings.BosSecretKey}" PasswordChar="●" Watermark="BOS 访问密钥"/>
+                  </Grid>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="讯飞开放平台">
+              <ScrollViewer>
+                <StackPanel Margin="0,14,12,0" Spacing="12">
+                  <Border Classes="quota">
+                    <StackPanel Spacing="5">
+                      <TextBlock Classes="allowance" Text="录音文件转写标准版　个人 5 小时　·　企业 50 小时"/>
+                      <TextBlock Text="新用户按认证类型领取试用包，有效期 1 年。试用时长优先扣减，用完后可使用已购买的套餐。" TextWrapping="Wrap"/>
+                    </StackPanel>
+                  </Border>
+                  <WrapPanel>
+                    <HyperlinkButton Content="开放平台控制台" NavigateUri="https://console.xfyun.cn/"/>
+                    <HyperlinkButton Content="试用与套餐" NavigateUri="https://www.xfyun.cn/services/lfasr"/>
+                    <HyperlinkButton Content="标准版接口说明" NavigateUri="https://www.xfyun.cn/doc/asr/ifasr_new/API.html"/>
+                  </WrapPanel>
+                  <TextBlock Text="创建应用并添加“录音文件转写（标准版）”。从应用信息复制 APPID，再到该应用的转写服务管理页复制专用的 SecretKey。" TextWrapping="Wrap"/>
+                  <Grid Classes="fields" ColumnDefinitions="120,*" RowDefinitions="Auto,Auto" RowSpacing="10">
+                    <TextBlock Text="APPID"/>
+                    <TextBox Grid.Column="1" Text="{Binding Settings.XunfeiAppId}" Watermark="应用 APPID"/>
+                    <TextBlock Grid.Row="1" Text="SecretKey"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Settings.XunfeiSecretKey}" PasswordChar="●" Watermark="录音文件转写服务密钥"/>
+                  </Grid>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="本地识别">
+              <ScrollViewer>
+                <StackPanel Margin="0,14,12,0" Spacing="12">
+                  <Border Classes="quota">
+                    <StackPanel Spacing="5">
+                      <TextBlock Classes="allowance" Text="连接本机已运行的 Whisper 兼容服务"/>
+                      <TextBlock Text="程序只向本机接口发送音频，不会安装服务、下载模型或自动切换到云端。请填写服务提供的完整转写地址和已有模型名称。" TextWrapping="Wrap"/>
+                    </StackPanel>
+                  </Border>
+                  <Grid Classes="fields" ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="10">
+                    <TextBlock Text="接口地址"/>
+                    <TextBox Grid.Column="1" Text="{Binding Settings.LocalEndpoint}" Watermark="http://127.0.0.1:8000/v1/audio/transcriptions"/>
+                    <TextBlock Grid.Row="1" Text="模型名称"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Settings.LocalModel}" Watermark="按本机服务的模型 ID 填写，例如 whisper-1"/>
+                    <TextBlock Grid.Row="2" Text="语言"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Settings.LocalLanguage}" Watermark="留空由服务判断" ToolTip.Tip="中文填 zh，留空由服务判断"/>
+                    <TextBlock Grid.Row="3" Text="API Key"/>
+                    <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Settings.LocalApiKey}" PasswordChar="●" Watermark="可选，仅在本地服务要求 Bearer 密钥时填写"/>
+                  </Grid>
+                  <TextBlock Classes="muted" TextWrapping="Wrap" Text="地址仅支持 127.0.0.1、localhost 或 [::1]。接口需支持 multipart 表单和 verbose_json。优先使用 segments 中的时间戳，只有 text 时按分片定位，每片最长 2 分钟。"/>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+          </TabControl>
+        </Border>
+      </Grid>
+      <Grid Name="ToolsPanel" IsVisible="False">
+        <ScrollViewer Margin="0,12,0,0"><StackPanel Spacing="12" MaxWidth="760" HorizontalAlignment="Left">
+          <Button Content="保存工具配置" Command="{Binding SaveSettingsCommand}" Classes="primary" />
+          <TextBlock Text="Python 可执行文件" />
+          <TextBox Text="{Binding Settings.PythonPath}" MinWidth="560" />
+          <TextBlock Text="FFmpeg 可执行文件（留空使用 Python 环境中的 imageio-ffmpeg）" />
+          <TextBox Text="{Binding Settings.FfmpegPath}" />
+        </StackPanel></ScrollViewer>
+      </Grid>
+    </Panel>
+  </Grid>
+</UserControl>

@@ -1,0 +1,103 @@
+<Window
+    x:Class="iLearn.Views.Windows.MainWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:iLearn.ViewModels"
+    x:DataType="vm:ShellViewModel"
+    x:CompileBindings="False"
+    Width="1420"
+    Height="820"
+    MinWidth="980"
+    MinHeight="640"
+    Icon="avares://Caption/Assets/Caption.png"
+    Title="课笺 Caption">
+  <Grid Name="ShellLayout" ColumnDefinitions="184,*" Background="{StaticResource AppBackgroundBrush}">
+    <Border Name="Sidebar" Grid.Column="0" Background="{StaticResource SidebarBrush}" Padding="18">
+      <DockPanel LastChildFill="True">
+        <StackPanel DockPanel.Dock="Top" Margin="0,4,0,24" Spacing="4">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Image Source="avares://Caption/Assets/Caption.png" Width="38" Height="38" />
+            <StackPanel>
+              <TextBlock Text="课笺" FontSize="22" FontWeight="SemiBold" Foreground="#F8FBFC" />
+              <TextBlock Text="Caption" FontSize="13" Foreground="#B6C7D2" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+
+        <ItemsControl ItemsSource="{Binding Items}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                      CommandParameter="{Binding}"
+                      Margin="0,0,0,8"
+                      Classes="nav"
+                      Background="{Binding BackgroundBrush}"
+                      Foreground="{Binding ForegroundBrush}">
+                <Grid ColumnDefinitions="3,*" ColumnSpacing="10">
+                  <Border Background="{Binding IndicatorBrush}" CornerRadius="2" />
+                  <TextBlock Grid.Column="1"
+                             Text="{Binding Title}"
+                             FontSize="14"
+                             FontWeight="SemiBold"
+                             Foreground="{Binding ForegroundBrush}" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </DockPanel>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="Auto,*">
+      <Border Name="PageHeader" Background="{StaticResource SurfaceBrush}"
+              BorderBrush="{StaticResource BorderBrushSoft}"
+              BorderThickness="0,0,0,1"
+              Padding="18,10">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+          <TextBlock Text="{Binding CurrentRouteTitle}" Classes="page-title" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsSettings}">
+            <Button Content="下载设置" Command="{Binding OpenGeneralCommand}"/>
+            <Button Content="语音识别配置" Command="{Binding OpenApiCommand}"/>
+            <Button Content="运行工具" Command="{Binding OpenToolsCommand}"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsTasks}">
+            <Button Content="下载任务" Command="{Binding OpenDownloadsCommand}"/>
+            <Button Content="转写任务与字幕" Command="{Binding OpenSpeechCommand}"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <Border Name="PagePadding" Grid.Row="1" Padding="16">
+        <ContentControl Name="PageHost" />
+      </Border>
+
+      <ItemsControl Grid.Row="1"
+                    ItemsSource="{Binding Notifications.Items}"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Margin="28"
+                    Width="420"
+                    ZIndex="20">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Background="{Binding BackgroundBrush}"
+                    BorderBrush="{Binding BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="14,13"
+                    Margin="0,0,0,10"
+                    BoxShadow="0 10 24 0 #1F13202A">
+              <Grid ColumnDefinitions="4,*" ColumnSpacing="12">
+                <Border Background="{Binding AccentBrush}" CornerRadius="2" />
+                <StackPanel Grid.Column="1" Spacing="3">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource InkBrush}" />
+                  <TextBlock Text="{Binding Message}" Classes="muted" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Grid>
+  </Grid>
+</Window>

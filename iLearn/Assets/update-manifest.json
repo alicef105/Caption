@@ -1,0 +1,9 @@
+{
+  "version": "${VERSION}",
+  "downloads": {
+    "win-x64": "${RELEASE_URL}/Caption-v${VERSION}-win-x64-setup.exe",
+    "osx-x64": "${RELEASE_URL}/Caption-v${VERSION}-osx-x64-unsigned.dmg",
+    "osx-arm64": "${RELEASE_URL}/Caption-v${VERSION}-osx-arm64-unsigned.dmg",
+    "linux-x64": "${RELEASE_URL}/Caption-v${VERSION}-linux-x64.tar.gz"
+  }
+}

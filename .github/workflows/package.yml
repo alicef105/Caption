@@ -1,0 +1,87 @@
+name: package
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+          - rid: osx-x64
+            os: macos-latest
+          - rid: osx-arm64
+            os: macos-latest
+          - rid: linux-x64
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Select package version
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content iLearn/iLearn.csproj -Raw)).SelectSingleNode('/Project/PropertyGroup/Version').InnerText
+          if ($env:GITHUB_REF_TYPE -eq "tag") {
+            if ($env:GITHUB_REF_NAME -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw "Expected vX.Y.Z" }
+            $version = $env:GITHUB_REF_NAME.Substring(1)
+          }
+          "CAPTION_TAG=v$version" >> $env:GITHUB_ENV
+      - run: dotnet restore iLearn.sln
+      - run: dotnet test iLearn.sln --configuration Release --no-restore
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/package/windows.ps1 -Rid win-x64 -Version $env:CAPTION_TAG -RequireInstaller
+      - name: Package Unix
+        if: runner.os != 'Windows'
+        shell: bash
+        run: VERSION="$CAPTION_TAG" ./scripts/package.sh ${{ matrix.rid }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Caption-${{ matrix.rid }}-package
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            artifacts/package/Caption-*.zip
+            artifacts/package/Caption-*-setup.exe
+            artifacts/package/Caption-*.dmg
+            artifacts/package/Caption-*.tar.gz
+            artifacts/package/Caption-*.deb
+
+  draft-release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Caption-*-package
+          path: packages
+          merge-multiple: true
+      - name: Generate update manifest and prepare draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export VERSION="${GITHUB_REF_NAME#v}"
+          export RELEASE_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from string import Template
+          manifest = Template(Path("iLearn/Assets/update-manifest.json").read_text()).substitute(os.environ)
+          Path("packages/update-manifest.json").write_text(manifest)
+          PY
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "课笺 Caption $GITHUB_REF_NAME" packages/*

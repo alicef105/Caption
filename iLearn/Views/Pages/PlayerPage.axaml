@@ -1,0 +1,215 @@
+<UserControl
+    x:Class="iLearn.Views.Pages.PlayerPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:iLearn.ViewModels.Pages"
+    xmlns:controls="using:iLearn.Controls"
+    xmlns:vlc="clr-namespace:LibVLCSharp.Avalonia;assembly=LibVLCSharp.Avalonia"
+    x:DataType="vm:PlayerViewModel"
+    x:CompileBindings="False"
+    Focusable="True">
+  <Grid RowDefinitions="Auto,*">
+    <Grid Name="LessonHeader" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10" ColumnSpacing="12">
+      <Button Command="{Binding BackCommand}" Padding="12,6" VerticalAlignment="Center">
+        <StackPanel Spacing="7" Orientation="Horizontal">
+          <PathIcon Width="15" Height="15" Data="M20 11H7.83L13.42 5.41 12 4 4 12 12 20 13.42 18.59 7.83 13H20Z" />
+          <TextBlock Text="返回" />
+        </StackPanel>
+      </Button>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+        <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="{Binding Description}" Classes="muted" FontSize="12" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+      <Button Grid.Column="2" Command="{Binding ToggleSubtitlePanelCommand}" VerticalAlignment="Center" Padding="12,6">
+        <StackPanel Orientation="Horizontal" Spacing="7">
+          <PathIcon Width="15" Height="15" Data="M2,3 H22 V21 H2 Z M4,5 V19 H13 V5 Z M15,5 V19 H20 V5 Z M16,7 H19 V9 H16 Z M16,11 H19 V13 H16 Z" />
+          <TextBlock Text="字幕列表" />
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <Grid Name="PlayerColumns" Grid.Row="1" ColumnDefinitions="*,360" ColumnSpacing="12">
+      <Border Background="Black">
+        <vlc:VideoView Name="CourseVideo">
+          <vlc:VideoView.Content>
+            <!-- LibVLC hosts this layer above its native video surface. -->
+            <Grid Name="VideoOverlay" Background="#01000000" Focusable="True" ClipToBounds="True">
+              <Grid.Styles>
+                <Style Selector="Button">
+                  <Setter Property="Background" Value="Transparent" />
+                  <Setter Property="Foreground" Value="#F6F9FC" />
+                  <Setter Property="BorderThickness" Value="0" />
+                  <Setter Property="Padding" Value="7,3" />
+                  <Setter Property="MinWidth" Value="34" />
+                  <Setter Property="MinHeight" Value="32" />
+                  <Setter Property="FontSize" Value="13" />
+                  <Setter Property="CornerRadius" Value="5" />
+                  <Setter Property="VerticalAlignment" Value="Center" />
+                  <Setter Property="Cursor" Value="Hand" />
+                </Style>
+                <Style Selector="Button:pointerover /template/ ContentPresenter">
+                  <Setter Property="Background" Value="#36FFFFFF" />
+                  <Setter Property="Foreground" Value="White" />
+                </Style>
+                <Style Selector="Button:pressed /template/ ContentPresenter">
+                  <Setter Property="Background" Value="#55FFFFFF" />
+                </Style>
+                <Style Selector="Button.on">
+                  <Setter Property="Background" Value="#443BD3BE" />
+                  <Setter Property="Foreground" Value="#88F5E5" />
+                </Style>
+                <Style Selector="Button:disabled">
+                  <Setter Property="Opacity" Value="0.45" />
+                </Style>
+                <Style Selector="TextBlock">
+                  <Setter Property="Foreground" Value="#F6F9FC" />
+                  <Setter Property="VerticalAlignment" Value="Center" />
+                </Style>
+                <Style Selector="PathIcon">
+                  <Setter Property="Width" Value="17" />
+                  <Setter Property="Height" Value="17" />
+                </Style>
+                <Style Selector="Slider">
+                  <Setter Property="VerticalAlignment" Value="Center" />
+                  <Setter Property="Foreground" Value="#55D9C6" />
+                  <Setter Property="Background" Value="#55FFFFFF" />
+                  <Setter Property="Cursor" Value="Hand" />
+                </Style>
+              </Grid.Styles>
+              <Border IsVisible="{Binding !HasVideo}" Background="#0C1620">
+                <TextBlock Text="本地音频" FontSize="20" HorizontalAlignment="Center" />
+              </Border>
+              <Border IsVisible="{Binding ShowStatus}" Background="#B017202B" CornerRadius="5"
+                      VerticalAlignment="Top" HorizontalAlignment="Left" Padding="10,6" Margin="14">
+                <TextBlock Text="{Binding PlaybackStatus}" FontSize="13" TextWrapping="Wrap" />
+              </Border>
+              <Border Background="Transparent" Tapped="ToggleVideoPlayback" />
+              <Grid VerticalAlignment="Bottom" RowDefinitions="Auto,Auto">
+                <Border HorizontalAlignment="Center" Margin="18,0,18,14" Background="#B5000000" IsHitTestVisible="False"
+                        CornerRadius="5" Padding="12,5" IsVisible="{Binding CaptionVisible}">
+                  <TextBlock Text="{Binding CurrentCaption}" FontSize="18" TextAlignment="Center" TextWrapping="Wrap" />
+                </Border>
+                <Border Name="Transport" Grid.Row="1" Padding="12,12,12,9">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                      <GradientStop Color="#00000000" Offset="0" />
+                      <GradientStop Color="#AA060B10" Offset="0.36" />
+                      <GradientStop Color="#EA060B10" Offset="1" />
+                    </LinearGradientBrush>
+                  </Border.Background>
+                  <Grid RowDefinitions="Auto,Auto" RowSpacing="1">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="4,0">
+                      <TextBlock Text="{Binding PositionText}" FontSize="12" />
+                      <Slider Name="SeekSlider" Grid.Column="1" Maximum="{Binding DurationSeconds}" Minimum="0"
+                              Value="{Binding PositionSeconds, Mode=TwoWay}" IsEnabled="{Binding HasMedia}" />
+                      <TextBlock Grid.Column="2" Text="{Binding DurationText}" FontSize="12" />
+                    </Grid>
+                    <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
+                      <StackPanel Orientation="Horizontal" Spacing="2">
+                        <Button Command="{Binding TogglePlayCommand}" IsEnabled="{Binding HasMedia}"
+                                ToolTip.Tip="{Binding PlayButtonText}" AutomationProperties.Name="{Binding PlayButtonText}">
+                          <Grid>
+                            <PathIcon IsVisible="{Binding !IsPlaying}" Data="M6 3L21 12 6 21Z" />
+                            <PathIcon IsVisible="{Binding IsPlaying}" Data="M5 3H10V21H5Z M14 3H19V21H14Z" />
+                          </Grid>
+                        </Button>
+                        <Button Command="{Binding SkipBackCommand}" ToolTip.Tip="后退 10 秒" AutomationProperties.Name="后退 10 秒">
+                          <Grid Width="22" Height="24">
+                            <PathIcon Width="21" Height="22" Data="M12 2V0L6 4 12 8V5A8 8 0 1 1 4 13H1A11 11 0 1 0 12 2Z"/>
+                            <TextBlock Text="10" HorizontalAlignment="Center" FontSize="9" Margin="0,4,0,0" />
+                          </Grid>
+                        </Button>
+                        <Button Command="{Binding SkipForwardCommand}" ToolTip.Tip="快进 10 秒" AutomationProperties.Name="快进 10 秒">
+                          <Grid Width="22" Height="24">
+                            <PathIcon Width="21" Height="22" Data="M12 2V0L18 4 12 8V5A8 8 0 1 0 20 13H23A11 11 0 1 1 12 2Z"/>
+                            <TextBlock Text="10" HorizontalAlignment="Center" FontSize="9" Margin="0,4,0,0" />
+                          </Grid>
+                        </Button>
+                        <Button Command="{Binding ToggleMuteCommand}" ToolTip.Tip="{Binding MuteButtonText}"
+                                AutomationProperties.Name="{Binding MuteButtonText}">
+                          <Grid>
+                            <PathIcon IsVisible="{Binding !IsMuted}" Data="M2 9H6L12 4V20L6 15H2Z M15 8A5 5 0 0 1 15 16V8Z M17 4A9 9 0 0 1 17 20L16 18A7 7 0 0 0 16 6Z"/>
+                            <PathIcon IsVisible="{Binding IsMuted}" Data="M2 9H6L12 4V20L6 15H2Z M15 8L18 11 21 8 22.5 9.5 19.5 12.5 22.5 15.5 21 17 18 14 15 17 13.5 15.5 16.5 12.5 13.5 9.5Z" />
+                          </Grid>
+                        </Button>
+                        <Slider Name="VolumeSlider" Width="82" Minimum="0" Maximum="100" Value="{Binding Volume, Mode=TwoWay}"
+                                ToolTip.Tip="{Binding Volume}" AutomationProperties.Name="音量" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                        <ComboBox Name="RateSelector" Width="78" MinHeight="30" FontSize="13" Padding="8,3" Background="#2AFFFFFF"
+                                  BorderThickness="0" Foreground="White" VerticalAlignment="Center" ToolTip.Tip="播放速度"
+                                  ItemsSource="{Binding Rates}" SelectedItem="{Binding PlaybackRate, Mode=TwoWay}">
+                          <ComboBox.SelectionBoxItemTemplate>
+                            <DataTemplate>
+                              <TextBlock Text="{Binding StringFormat='{}{0}×'}" Foreground="White" />
+                            </DataTemplate>
+                          </ComboBox.SelectionBoxItemTemplate>
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                              <TextBlock Text="{Binding StringFormat='{}{0}×'}" Foreground="#17212B" />
+                            </DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Button Content="字幕" Classes.on="{Binding ShowCaptions}" Click="ToggleCaptions" ToolTip.Tip="显示或隐藏画面字幕" />
+                        <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding HasVideo}">
+                          <Button Content="课件" IsEnabled="{Binding CanUseHdmi}" Classes.on="{Binding IsHdmi}"
+                                  Command="{Binding UseHdmiCommand}" ToolTip.Tip="课件 HDMI" />
+                          <Button Content="教师" IsEnabled="{Binding CanUseTeacher}" Classes.on="{Binding IsTeacher}"
+                                  Command="{Binding UseTeacherCommand}" ToolTip.Tip="教师摄像头" />
+                        </StackPanel>
+                        <Button Click="ToggleFullscreen" ToolTip.Tip="切换全屏 (F)" AutomationProperties.Name="切换全屏">
+                          <Grid>
+                            <PathIcon Name="EnterFullscreen" Data="M2 2H10V4H4V10H2Z M14 2H22V10H20V4H14Z M2 14H4V20H10V22H2Z M14 20H20V14H22V22H14Z" />
+                            <PathIcon Name="ExitFullscreen" IsVisible="False" Data="M8 2H10V10H2V8H8Z M14 2H16V8H22V10H14Z M2 14H10V22H8V16H2Z M14 14H22V16H16V22H14Z" />
+                          </Grid>
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </Grid>
+                </Border>
+              </Grid>
+            </Grid>
+          </vlc:VideoView.Content>
+        </vlc:VideoView>
+      </Border>
+
+      <Border Name="SubtitlePanel" Grid.Column="1" Background="{StaticResource SurfaceBrush}" Padding="12,10,8,6"
+              BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" CornerRadius="9">
+        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="2,0,4,0">
+            <TextBlock Text="课程字幕" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding SubtitleStatus}" Classes="muted" FontSize="11"
+                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <Button Grid.Column="2" Content="回到当前句" Click="ResumeSubtitleFollow" Padding="8,4" MinHeight="28" FontSize="12" />
+          </Grid>
+          <TextBox Grid.Row="1" Name="SearchBox" Margin="0,0,4,0" Watermark="搜索课程内容" Text="{Binding SubtitleQuery, Mode=TwoWay}"
+                   FontSize="13" MinHeight="32" Padding="9,5" />
+          <ItemsControl Name="SubtitleList" Grid.Row="2" ItemsSource="{Binding FilteredSubtitles}">
+            <ItemsControl.Template>
+              <ControlTemplate>
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                  <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                </ScrollViewer>
+              </ControlTemplate>
+            </ItemsControl.Template>
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,4,8,6">
+                  <Button Command="{Binding DataContext.SeekToSubtitleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                          CommandParameter="{Binding First}" Content="{Binding First.TimeLabel}" Cursor="Hand"
+                          VerticalAlignment="Top" FontSize="11" MinHeight="22" Foreground="#107A71"
+                          Padding="2,2" BorderThickness="0" Background="Transparent" />
+                  <controls:SubtitleParagraphText Grid.Column="1" Text="{Binding Text}" Cursor="Hand" Background="Transparent" Foreground="{StaticResource InkBrush}"
+                         Active="{Binding DataContext.ActiveSubtitle, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                         Query="{Binding DataContext.SubtitleQuery, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                         TextWrapping="Wrap" FontSize="14" LineHeight="23" VerticalAlignment="Top" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

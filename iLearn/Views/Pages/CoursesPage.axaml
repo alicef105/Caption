@@ -1,0 +1,85 @@
+<UserControl
+    x:Class="iLearn.Views.Pages.CoursesPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:iLearn.Controls"
+    xmlns:vm="using:iLearn.ViewModels.Pages"
+    x:DataType="vm:CoursesViewModel"
+    x:CompileBindings="False">
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="16">
+    <Border Background="{StaticResource SurfaceBrush}"
+            BorderBrush="{StaticResource BorderBrushSoft}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="16">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Spacing="2">
+          <TextBlock Text="课程列表" Classes="section-title" />
+          <TextBlock Text="{Binding StatusText}" Classes="muted" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <ComboBox Width="260" ItemsSource="{Binding TermsOptions}" SelectedItem="{Binding SelectedTerm}" />
+          <Button Content="刷新" Classes="primary" Command="{Binding RefreshCommand}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <ProgressBar Grid.Row="1" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+
+    <ScrollViewer Grid.Row="2">
+      <ItemsControl ItemsSource="{Binding MyCourses}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Button Command="{Binding DataContext.CourseSelectedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    CommandParameter="{Binding}"
+                    Width="318"
+                    Height="214"
+                    Margin="0,0,16,16"
+                    Padding="0"
+                    Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrushSoft}">
+              <Grid RowDefinitions="112,*,Auto">
+                <Border Background="{StaticResource AccentSoftBrush}"
+                        CornerRadius="8,8,0,0"
+                        ClipToBounds="True">
+                  <Grid>
+                    <controls:RemoteImage SourceUrl="{Binding CoverImageUrl}"
+                                          FallbackSourceUrl="avares://Caption/Assets/Caption.png"
+                                          Stretch="UniformToFill" />
+                    <Border Background="#A617212B"
+                            Padding="10,5"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Bottom"
+                            CornerRadius="0,6,0,0">
+                      <TextBlock Text="{Binding StatusName}"
+                                 FontSize="13"
+                                 FontWeight="SemiBold"
+                                 Foreground="White" />
+                    </Border>
+                  </Grid>
+                </Border>
+                <StackPanel Grid.Row="1" Spacing="7" Margin="16,14,16,8">
+                  <TextBlock Text="{Binding CourseName}"
+                             FontSize="16"
+                             FontWeight="SemiBold"
+                             TextWrapping="Wrap"
+                             MaxLines="2" />
+                  <TextBlock Text="{Binding TeacherName}" Classes="muted" />
+                </StackPanel>
+                <Border Grid.Row="1"
+                        Height="1"
+                        Background="{StaticResource BorderBrushSoft}"
+                        VerticalAlignment="Bottom" />
+              </Grid>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

@@ -1,0 +1,151 @@
+<Window
+    x:Class="iLearn.Views.Windows.LoginWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:iLearn.ViewModels.Windows"
+    x:DataType="vm:LoginViewModel"
+    x:CompileBindings="False"
+    Width="420"
+    Height="680"
+    MinWidth="420"
+    MinHeight="680"
+    MaxWidth="420"
+    MaxHeight="680"
+    CanResize="False"
+    Icon="avares://Caption/Assets/Caption.png"
+    Title="课笺 Caption">
+  <Grid Background="{StaticResource AppBackgroundBrush}">
+    <Border Background="#0F766E"
+            Opacity="0.06"
+            CornerRadius="18"
+            Margin="0,0,0,280" />
+
+    <Grid Margin="0,30,0,0" RowDefinitions="Auto,*">
+      <StackPanel Grid.Row="0" HorizontalAlignment="Center" Spacing="10" Margin="0,12,0,14">
+        <Image Source="avares://Caption/Assets/Caption.png"
+               Width="118"
+               Height="118"
+               Stretch="Uniform" />
+        <TextBlock Text="课笺 Caption · 学在吉大非官方客户端"
+                   FontSize="13"
+                   Classes="muted"
+                   HorizontalAlignment="Center" />
+      </StackPanel>
+
+      <Grid Grid.Row="1" Margin="32,0,32,20">
+        <Border Background="{StaticResource SurfaceBrush}" CornerRadius="9" Padding="20" IsVisible="{Binding IsQrStep}">
+          <StackPanel Spacing="12">
+            <TextBlock Text="智慧吉大扫码登录" FontSize="18" HorizontalAlignment="Center" />
+            <Image Source="{Binding QrImage}" Width="200" Height="200" />
+            <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" />
+            <Button Content="刷新二维码" Command="{Binding QrLoginCommand}" />
+            <Button Content="账号密码登录" Command="{Binding BackToPasswordCommand}" />
+          </StackPanel>
+        </Border>
+        <Border Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrushSoft}"
+                BorderThickness="1"
+                CornerRadius="9"
+                Padding="28,28,28,22"
+                BoxShadow="0 8 14 0 #17132018"
+                IsVisible="{Binding IsPasswordStep}">
+          <StackPanel Spacing="14">
+            <TextBox Watermark="请输入用户名" Text="{Binding UserName}" />
+            <TextBox Watermark="请输入密码" Text="{Binding UserPassword}" PasswordChar="*" />
+
+            <CheckBox Content="记住我"
+                      IsChecked="{Binding IsRememberMeEnabled}"
+                      Command="{Binding SaveLoginOptionsCommand}" />
+
+            <Button Content="{Binding SubmitButtonText}"
+                    Classes="primary"
+                    Height="42"
+                    Command="{Binding SubmitCommand}" />
+
+            <Button Content="扫码登录" Command="{Binding QrLoginCommand}" Classes="quiet" />
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsAuthenticationInProgress}" />
+            <TextBlock Text="{Binding StatusText}" Classes="muted" TextWrapping="Wrap" MinHeight="22" />
+
+            <Border Height="1" Background="{StaticResource BorderBrushSoft}" Margin="0,4,0,0" />
+            <Button Content="跳转官网"
+                    Classes="quiet"
+                    HorizontalAlignment="Center"
+                    Command="{Binding OpenOfficialSiteCommand}" />
+          </StackPanel>
+        </Border>
+
+        <Border Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrushSoft}"
+                BorderThickness="1"
+                CornerRadius="9"
+                Padding="28,24,28,22"
+                BoxShadow="0 8 14 0 #17132018"
+                IsVisible="{Binding IsWechatVerifyStep}">
+          <StackPanel Spacing="13">
+            <StackPanel Spacing="4">
+              <TextBlock Text="微信二次认证" FontSize="18" FontWeight="SemiBold" />
+              <TextBlock Text="请先填写图形验证码，再获取智慧吉大小程序验证码。"
+                         Classes="muted"
+                         TextWrapping="Wrap" />
+            </StackPanel>
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <Border BorderBrush="{StaticResource BorderBrushStrong}"
+                      BorderThickness="1"
+                      CornerRadius="7"
+                      Height="48"
+                      Background="{StaticResource SurfaceRaisedBrush}">
+                <Image Source="{Binding CaptchaImage}" Stretch="Uniform" />
+              </Border>
+              <Button Grid.Column="1"
+                      Content="刷新"
+                      Command="{Binding RefreshCasCaptchaCommand}" />
+            </Grid>
+
+            <TextBox Watermark="图形验证码" Text="{Binding ImageCaptchaCode}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <TextBox Watermark="微信验证码" Text="{Binding WechatCode}" />
+              <Button Grid.Column="1"
+                      Content="{Binding SendWechatButtonText}"
+                      Command="{Binding SendWechatCodeCommand}" />
+            </Grid>
+
+            <Button Content="{Binding SubmitButtonText}"
+                    Classes="primary"
+                    Height="42"
+                    Command="{Binding SubmitCommand}" />
+            <Button Content="返回账号密码登录"
+                    Classes="quiet"
+                    Height="36"
+                    Command="{Binding BackToPasswordCommand}" />
+
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsAuthenticationInProgress}" />
+            <TextBlock Text="{Binding StatusText}" Classes="muted" TextWrapping="Wrap" MinHeight="22" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <Border IsVisible="{Binding IsAuthenticationInProgress}"
+            Background="#CCF4F7F8"
+            ZIndex="10">
+      <Border Width="180"
+              Height="120"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              Background="{StaticResource SurfaceBrush}"
+              BorderBrush="{StaticResource BorderBrushSoft}"
+              BorderThickness="1"
+              CornerRadius="8"
+              Padding="18"
+              BoxShadow="0 12 32 0 #2613202A">
+        <StackPanel Spacing="12" VerticalAlignment="Center">
+          <ProgressBar IsIndeterminate="True" />
+          <TextBlock Text="正在登录中..."
+                     HorizontalAlignment="Center"
+                     Classes="muted" />
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</Window>

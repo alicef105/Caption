@@ -1,0 +1,50 @@
+<UserControl
+    x:Class="iLearn.Views.Pages.SettingPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:iLearn.ViewModels.Pages"
+    x:DataType="vm:SettingViewModel"
+    x:CompileBindings="False">
+  <ScrollViewer>
+    <StackPanel Spacing="18">
+      <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" CornerRadius="8" Padding="16">
+        <StackPanel Spacing="2">
+          <TextBlock Text="设置" Classes="section-title" />
+          <TextBlock Text="{Binding AppDescription}" Classes="muted" />
+        </StackPanel>
+      </Border>
+
+      <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" CornerRadius="8" Padding="18">
+        <StackPanel Spacing="14">
+          <TextBlock Text="下载设置" Classes="section-title" />
+          <TextBlock Text="同时下载数" Classes="muted" />
+          <NumericUpDown Minimum="1" Maximum="10" Value="{Binding MaxConcurrentDownloads}" />
+          <TextBlock Text="分块数" Classes="muted" />
+          <TextBlock Text="所有下载合计最多使用 16 个连接" Classes="muted" />
+          <NumericUpDown Minimum="1" Maximum="32" Value="{Binding ChunkCount}" />
+          <TextBlock Text="限速 MB/s，0 表示不限速" Classes="muted" />
+          <TextBlock Text="整个下载队列的总限速，0 表示不限速" Classes="muted" />
+          <NumericUpDown Minimum="0" Value="{Binding SpeedLimitMBps}" />
+          <TextBlock Text="音频保存目录" Classes="section-title" />
+          <TextBlock Text="用于新下载、导入和裁剪的音频。已有文件保留在原目录。" Classes="muted" TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+            <TextBox Text="{Binding DownloadPath}" Watermark="输入音频保存路径" />
+            <Button Grid.Column="1" Content="选择文件夹" Click="PickDownloadFolder" />
+            <Button Grid.Column="2" Content="保存目录" Classes="primary" Command="{Binding SaveDownloadPathCommand}" />
+            <Button Grid.Column="3" Content="打开目录" Command="{Binding OpenDownloadPathCommand}" />
+          </Grid>
+          <Button Content="恢复下载默认设置" Classes="quiet" Command="{Binding ResetDownloadSettingsCommand}" />
+        </StackPanel>
+      </Border>
+
+      <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" CornerRadius="8" Padding="18">
+        <StackPanel Spacing="12">
+          <TextBlock Text="关于课笺" Classes="section-title" />
+          <TextBlock Text="{Binding AppVersion, StringFormat='当前版本 {0}'}" Classes="muted" />
+          <TextBlock IsVisible="{Binding CanCheckForUpdates}" Text="{Binding LastChecked, StringFormat='上次检查 {0}'}" Classes="muted" />
+          <Button IsVisible="{Binding CanCheckForUpdates}" Content="检查更新" Classes="primary" Command="{Binding CheckForUpdatesCommand}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

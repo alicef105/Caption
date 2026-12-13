@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="iLearn.Views.Pages.AudioDownloadPage" x:CompileBindings="False">
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="10">
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+      <Button Content="← 课程" Command="{Binding BackCommand}"/>
+      <TextBlock Grid.Column="1" Text="{Binding Status}" Classes="section-title" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+      <Button Grid.Column="2" Content="同步课次" Command="{Binding ReloadCommand}"/>
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+      <TextBox Watermark="课程名、录播标题、教师或日期" Text="{Binding Search}"/>
+      <CheckBox Grid.Column="1" Content="只看缺失" IsChecked="{Binding OnlyMissing}"/>
+      <CheckBox Grid.Column="2" Content="同步时自动补齐独立音频" IsChecked="{Binding AutoFill}"/>
+    </Grid>
+    <ProgressBar Grid.Row="2" IsIndeterminate="True" IsVisible="{Binding IsBusy}"/>
+    <ListBox Grid.Row="3" ItemsSource="{Binding FilteredLessons}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListBox.Styles><Style Selector="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/></Style></ListBox.Styles>
+      <ListBox.ItemTemplate><DataTemplate>
+        <Grid ColumnDefinitions="Auto,*,114,174,Auto" ColumnSpacing="10" Margin="2,8">
+          <CheckBox IsChecked="{Binding Lesson.IsTeacherSelected}"/>
+          <StackPanel Grid.Column="1" Spacing="5">
+            <TextBlock Text="{Binding Lesson.LiveRecordName}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+            <WrapPanel><TextBlock Classes="muted" Text="{Binding Lesson.TeacherName}" Margin="0,0,8,0"/>
+            <TextBlock Classes="muted" Text="{Binding Lesson.CurrentDate}" Margin="0,0,8,0"/>
+            <TextBlock Classes="muted" Text="{Binding Lesson.TimeRange}"/></WrapPanel>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center">
+            <TextBlock Text="{Binding AudioStatus}" Foreground="{StaticResource AccentBrush}"/>
+            <TextBlock Text="{Binding SubtitleStatus}" Classes="muted"/>
+          </StackPanel>
+          <ComboBox Grid.Column="3" IsVisible="{Binding HasVersions}" ItemsSource="{Binding Versions}" SelectedItem="{Binding SelectedVersion, Mode=TwoWay}" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding VersionLabel}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Button Content="播放" Command="{Binding DataContext.PlayLessonCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+            <Button Content="裁剪" IsVisible="{Binding HasAudio}" Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+            <Button Content="重下" IsVisible="{Binding HasAudio}">
+              <Button.Flyout><Flyout><StackPanel Spacing="8">
+                <TextBlock Text="重新下载成功后，将替换下载目录内的同名录音。"/>
+                <Button Content="确认重新下载" Classes="primary" Click="ReplaceAudio"/>
+              </StackPanel></Flyout></Button.Flyout>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </DataTemplate></ListBox.ItemTemplate>
+    </ListBox>
+    <StackPanel Grid.Row="4" Spacing="6">
+      <Grid ColumnDefinitions="*,Auto">
+        <CheckBox Content="缺少独立音频时允许从教师视频提取（仅手动下载，可能超过 1 GB）" IsChecked="{Binding AllowVideoSource}"/>
+        <Button Grid.Column="1" Content="预估下载量" Command="{Binding EstimateCommand}" IsEnabled="{Binding !IsBusy}"/>
+      </Grid>
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+        <CheckBox Content="全选当前列表" IsChecked="{Binding AllSelected}"/>
+        <TextBlock Grid.Column="1" Text="{Binding CountText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+        <Button Grid.Column="2" Content="补齐当前列表" Command="{Binding FillCommand}" IsEnabled="{Binding !IsBusy}"/>
+        <Button Grid.Column="3" Content="下载选中项" Command="{Binding DownloadCommand}" Classes="primary" IsEnabled="{Binding !IsBusy}"/>
+      </Grid>
+    </StackPanel>
+  </Grid>
+</UserControl>

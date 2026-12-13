@@ -1,0 +1,14 @@
+Caption (课笺)
+
+Based on iLearn by wzyyyyyyy and contributors
+https://github.com/wzyyyyyyy/iLearn/tree/4f7f5ca5894785d424aaafa4d5e1cb179c949ca5
+The original MIT license text is included in LICENSE.txt.
+
+Caption is an independent client for the 学在吉大 platform.
+Changes include lecture playback, audio editing, transcription and subtitle navigation.
+Third-party libraries and media remain subject to their respective licenses.
+The player uses dynamically linked LibVLCSharp 3.10.2 and, on Windows,
+LibVLC 3.0.24 from VideoLAN (LGPL-2.1-or-later).
+https://code.videolan.org/videolan/LibVLCSharp
+https://download.videolan.org/pub/videolan/vlc/3.0.24/
+https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
